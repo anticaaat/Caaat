@@ -1660,6 +1660,8 @@ function showBrowse() {
                 ${isAns ? '<span class="ml-auto flex-shrink-0 text-emerald-500 font-black text-sm">✓</span>' : ''}
             </div>`;
         }).join('');
+        const expl = EXPLANATIONS[chapterIdx + '_' + q.no];
+        const explHtml = expl ? `<p class="text-xs text-slate-600 pt-3 border-t border-slate-100 leading-relaxed whitespace-pre-line">💡 ${expl}</p>` : '';
         const qChartHtml = q.chart ? `<div class="my-1">${CHARTS[q.chart]}</div>` : '';
         return `<div class="bg-white border border-slate-100 rounded-3xl p-4 shadow-sm flex flex-col gap-3 scroll-mt-28">
             <div>
@@ -1668,6 +1670,7 @@ function showBrowse() {
                 <p class="text-sm font-black text-slate-900 leading-relaxed">${q.q}</p>
             </div>
             <div class="flex flex-col gap-1.5">${optsHtml}</div>
+            ${explHtml}
         </div>`;
     }).join('');
 
