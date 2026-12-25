@@ -69,7 +69,7 @@
                     <input type="radio" name="mode" value="exam" class="accent-blue-500 w-4 h-4">
                     <div>
                         <p class="font-black text-slate-800 text-sm">測驗模式</p>
-                        <p class="text-xs text-slate-400">全部作答完畢後才顯示結果</p>
+                        <p class="text-xs text-slate-400">選完自動跳下一題，全部作答後才顯示結果</p>
                     </div>
                 </label>
             </div>
@@ -1254,6 +1254,7 @@ let answers         = [];
 let current         = 0;
 let startIdx        = 0;
 let jumpTarget      = 'quiz';
+let advanceTimer    = null;
 let activeQuestions = null; // null = use chapter questions; array = wrong-question subset
 
 function currentQuestions() { return activeQuestions ?? CHAPTERS[chapterIdx].questions; }
@@ -1307,6 +1308,7 @@ function startQuiz() {
 
 // ─── Render question ──────────────────────────────────────────────────────────
 function render() {
+    clearTimeout(advanceTimer);
     const qs    = currentQuestions();
     const q     = qs[current];
     const total = qs.length;
@@ -1379,6 +1381,7 @@ function pick(i) {
     answers[current] = i;
     updateScoreChip();
     render();
+    if (mode === 'exam' && current < currentQuestions().length - 1) advanceTimer = setTimeout(next, 350);
 }
 
 function goTo(i) {
@@ -1406,6 +1409,7 @@ function setStart(i) {
 }
 
 function openJump(target) {
+    clearTimeout(advanceTimer);
     jumpTarget = target;
     const inQuiz = target === 'quiz';
     const qs     = inQuiz ? currentQuestions() : CHAPTERS[chapterIdx].questions;
@@ -1572,6 +1576,7 @@ function showBrowse() {
 // ─── View helpers ─────────────────────────────────────────────────────────────
 const VIEWS = ['hubView','startView','quizView','resultView','browseView'];
 function showView(id) {
+    clearTimeout(advanceTimer);
     VIEWS.forEach(v => {
         document.getElementById(v).classList.add('hidden');
         document.getElementById(v).classList.remove('flex');
