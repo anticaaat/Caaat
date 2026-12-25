@@ -1474,7 +1474,9 @@ function calcScore() {
 }
 
 function updateScoreChip() {
-    document.getElementById('scoreChip').innerText = `${calcScore()} 分`;
+    const chip = document.getElementById('scoreChip');
+    chip.innerText = `${calcScore()} 分`;
+    chip.classList.toggle('invisible', mode !== 'practice');
 }
 
 // ─── Results ──────────────────────────────────────────────────────────────────
