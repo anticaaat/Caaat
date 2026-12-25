@@ -969,7 +969,7 @@ const CHAPTERS = [
       { no:"21", q:"某比較標的於試算價格調整時，價格日期及交易情況均無須調整；區域因素總調整率為＋6%，且各單項調整率均未超過5%；個別因素總調整率為－6%，其中「臨路寬度」單項調整率為－19%，其餘各單項調整率均未超過10%。該比較標的之試算價格應如何處理？", opts:["應採用，因總調整率未超過15%","應採用，正負調整率相抵銷","應排除，因總調整率超過30%","應排除，因臨路寬度單項調整率超過15%"], ans:3 },
       { no:"22", q:"某商辦大樓之電梯、空調等設備於使用初期折舊較快。為反映此一折舊特性，較適合採用下列何種折舊路徑？", opts:["定率法","定額法","償債基金法","免折舊處理"], ans:0 },
       { no:"23", q:"有關不動產證券化估價之各期淨收益計算，下列敘述何者正確？", opts:["一律以市場經濟租金計算","契約租金僅供參考，不得採用","原則上以契約租金計算","契約租金與市場經濟租金之平均值計算"], ans:2 },
-      { no:"24", q:"某住宅區住宅辦理估價，其鄰近工業區近期有一筆作住宅使用之成交案例。該成交案例如作為前開住宅之比較標的，應如何處理？", opts:["因同屬住宅使用，無須另作調整","因位於鄰近地區，無須另作調整","應進行情況調整","應進行區域因素調整"], ans:2, altAns:[3] },
+      { no:"24", q:"某住宅區住宅辦理估價，其鄰近工業區近期有一筆作住宅使用之成交案例。該成交案例如作為前開住宅之比較標的，應如何處理？", opts:["因同屬住宅使用，無須另作調整","因位於鄰近地區，無須另作調整","應進行情況調整","應進行區域因素調整"], ans:2 },
       { no:"25", q:"某商業用地面積800坪，建蔽率60%、容積率280%，擬興建地上10層、地下3層之商辦大樓。假設完工後總銷售金額為65,000萬元，資本利息綜合利率為8%、利潤率為20%，開發或建築之直接成本為18,000萬元、間接成本為6,500萬元，土地每坪價格約為何？", opts:["11萬元","29萬元","32萬元","53萬元"], ans:2 }
     ]
   }
@@ -1051,9 +1051,6 @@ const CHARTS = {
 
 // ─── 詳解 ─────────────────────────────────────────────────────────────────────
 const EXPLANATIONS = {
-  // 115年 不動產估價概要 (chapterIdx=23)
-  '23_24': '考選部更正答案，答 C（③）或 D（④）均給分。',
-
   // Ch1 土地登記總論 (chapterIdx=7)
   '7_01': '土地法第11條所列應登記他項權利不含租賃權，租賃關係屬債權而非物權。',
   '7_02': '土地登記目的為整理地籍、確定產權、便利移轉；都市計劃屬都市計劃法範疇，非登記目的。',
@@ -1223,10 +1220,6 @@ let answers         = [];
 let current         = 0;
 let activeQuestions = null; // null = use chapter questions; array = wrong-question subset
 
-function isCorrect(q, a) { return a === q.ans || (q.altAns ?? []).includes(a); }
-function answerText(q) {
-    return [q.ans, ...(q.altAns ?? [])].map(i => `${['①','②','③','④'][i]} ${q.opts[i]}`).join(' 或 ');
-}
 function currentQuestions() { return activeQuestions ?? CHAPTERS[chapterIdx].questions; }
 
 // ─── Hub ──────────────────────────────────────────────────────────────────────
@@ -1293,7 +1286,7 @@ function render() {
     const optsHtml = q.opts.map((opt, i) => {
         let cls = 'option-btn w-full text-left p-4 bg-white border-2 border-slate-200 rounded-2xl font-bold text-sm shadow-sm flex items-center gap-3';
         if (answered && isPractice) {
-            if (isCorrect(q, i))    cls += ' opt-correct';
+            if (i === q.ans)        cls += ' opt-correct';
             else if (i === userAns) cls += ' opt-wrong';
         } else if (answered && !isPractice) {
             if (i === userAns) cls += ' opt-selected';
@@ -1307,12 +1300,12 @@ function render() {
 
     let feedbackHtml = '';
     if (answered && isPractice) {
-        const ok = isCorrect(q, userAns);
+        const ok = userAns === q.ans;
         const expl = EXPLANATIONS[chapterIdx + '_' + q.no];
         const explHtml = expl ? `<p class="text-xs text-slate-600 mt-2 pt-2 border-t border-current border-opacity-20 leading-relaxed">💡 ${expl}</p>` : '';
         feedbackHtml = `<div class="p-4 rounded-2xl ${ok ? 'bg-emerald-50 border border-emerald-200' : 'bg-red-50 border border-red-200'}">
             <p class="font-black text-sm ${ok ? 'text-emerald-700' : 'text-red-700'}">
-                ${ok ? '✓ 答對了！' : `✗ 答錯了，正確答案是 ${answerText(q)}`}
+                ${ok ? '✓ 答對了！' : `✗ 答錯了，正確答案是 ${['①','②','③','④'][q.ans]} ${q.opts[q.ans]}`}
             </p>
             ${explHtml}
         </div>`;
@@ -1371,7 +1364,7 @@ function retryQuiz() { startQuiz(); }
 
 function retryWrong() {
     const qs   = currentQuestions();
-    const wrong = qs.filter((q, i) => !isCorrect(q, answers[i]));
+    const wrong = qs.filter((q, i) => answers[i] !== q.ans);
     if (wrong.length === 0) return;
     activeQuestions = wrong;
     answers         = new Array(wrong.length).fill(null);
@@ -1382,7 +1375,7 @@ function retryWrong() {
 
 // ─── Score ────────────────────────────────────────────────────────────────────
 function calcScore() {
-    return answers.reduce((s, a, i) => isCorrect(currentQuestions()[i], a) ? s + 1 : s, 0);
+    return answers.reduce((s, a, i) => (a !== null && a === currentQuestions()[i].ans) ? s + 1 : s, 0);
 }
 
 function updateScoreChip() {
@@ -1403,12 +1396,12 @@ function showResults() {
 
     const reviewHtml = qs.map((q, i) => {
         const a       = answers[i];
-        const ok      = isCorrect(q, a);
+        const ok      = a === q.ans;
         const bgCls   = ok ? 'bg-emerald-50 border-emerald-200' : 'bg-red-50 border-red-200';
         const icon    = ok ? '✓' : '✗';
         const iconClr = ok ? 'text-emerald-600' : 'text-red-600';
         const userTxt = a !== null ? `${['①','②','③','④'][a]} ${q.opts[a]}` : '未作答';
-        const ansTxt  = answerText(q);
+        const ansTxt  = `${['①','②','③','④'][q.ans]} ${q.opts[q.ans]}`;
         return `<div class="p-4 border rounded-2xl ${bgCls}">
             <div class="flex items-start gap-3">
                 <span class="font-black text-base ${iconClr} flex-shrink-0 mt-0.5">${icon}</span>
@@ -1423,7 +1416,7 @@ function showResults() {
         </div>`;
     }).join('');
 
-    const wrongCount = qs.filter((q, i) => !isCorrect(q, answers[i])).length;
+    const wrongCount = qs.filter((q, i) => answers[i] !== q.ans).length;
     const wrongBtn = wrongCount > 0
         ? `<button onclick="retryWrong()" class="w-full py-4 bg-red-50 text-red-700 border-2 border-red-200 font-black rounded-2xl active:scale-95 transition-all text-sm">
                練習錯題（共 ${wrongCount} 題）
@@ -1451,7 +1444,7 @@ function showBrowse() {
     const labels = ['①','②','③','④'];
     const html = ch.questions.map((q, idx) => {
         const optsHtml = q.opts.map((opt, i) => {
-            const isAns = isCorrect(q, i);
+            const isAns = i === q.ans;
             const cls = isAns
                 ? 'flex items-start gap-2 p-3 bg-emerald-50 border border-emerald-200 rounded-xl text-emerald-800'
                 : 'flex items-start gap-2 p-3 bg-white border border-slate-100 rounded-xl text-slate-500';
