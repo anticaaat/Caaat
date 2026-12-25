@@ -69,7 +69,7 @@
                     <input type="radio" name="mode" value="exam" class="accent-blue-500 w-4 h-4">
                     <div>
                         <p class="font-black text-slate-800 text-sm">測驗模式</p>
-                        <p class="text-xs text-slate-400">選完自動跳下一題，全部作答後才顯示結果</p>
+                        <p class="text-xs text-slate-400">選完自動跳下一題，看結果前都可以改答案</p>
                     </div>
                 </label>
             </div>
@@ -1331,7 +1331,7 @@ function render() {
             if (i === userAns) cls += ' opt-selected';
         }
         const num = ['①','②','③','④'][i];
-        return `<button ${answered ? 'disabled' : ''} onclick="pick(${i})" class="${cls}">
+        return `<button ${answered && isPractice ? 'disabled' : ''} onclick="pick(${i})" class="${cls}">
             <span class="text-base flex-shrink-0">${num}</span>
             <span>${opt}</span>
         </button>`;
@@ -1377,11 +1377,12 @@ function render() {
 
 // ─── Actions ──────────────────────────────────────────────────────────────────
 function pick(i) {
-    if (answers[current] !== null) return;
+    const isFirstPick = answers[current] === null;
+    if (!isFirstPick && mode === 'practice') return;
     answers[current] = i;
     updateScoreChip();
     render();
-    if (mode === 'exam' && current < currentQuestions().length - 1) advanceTimer = setTimeout(next, 350);
+    if (mode === 'exam' && isFirstPick && current < currentQuestions().length - 1) advanceTimer = setTimeout(next, 350);
 }
 
 function goTo(i) {
